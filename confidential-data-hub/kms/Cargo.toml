@@ -47,6 +47,10 @@ tokio = { workspace = true, features = ["rt", "macros"] }
 anyhow.workspace = true
 tonic-build.workspace = true
 
+[[example]]
+name = "sample_resource_provider"
+required-features = ["external"]
+
 [features]
 default = ["kbs", "external"]
 

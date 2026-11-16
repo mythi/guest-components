@@ -141,3 +141,12 @@ A provider is part of the TCB of the confidential guest and is expected to follo
   authorization failed), `UNAVAILABLE` and `INVALID_ARGUMENT`.
 * Callers of the provider socket inside the guest cannot be distinguished. The socket should only be
   accessible to CDH.
+
+A [sample provider](../kms/examples/sample_resource_provider.rs) that serves resources from a local
+directory (`<dir>/<repo>/<type>/<tag>`) is available for development and testing. It performs no
+attestation and must not be used in production:
+
+```shell
+$ cargo run -p kms --example sample_resource_provider -- \
+    unix:///run/confidential-containers/resource-provider.sock /path/to/resources
+```
