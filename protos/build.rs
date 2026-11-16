@@ -36,6 +36,19 @@ fn main() {
             .expect("ttrpc proto files build");
 
         ttrpc_codegen::Codegen::new()
+            .out_dir("./src/ttrpc/resource_provider")
+            .inputs(["./protos/resource-provider/resource_provider.proto"])
+            .include("./protos/resource-provider")
+            .rust_protobuf()
+            .customize(ttrpc_codegen::Customize {
+                async_all: true,
+                ..Default::default()
+            })
+            .rust_protobuf_customize(ttrpc_codegen::ProtobufCustomize::default().gen_mod_rs(false))
+            .run()
+            .expect("ttrpc proto files build");
+
+        ttrpc_codegen::Codegen::new()
             .out_dir("./src/ttrpc/cdh/sync")
             .inputs(["./protos/confidential-data-hub/keyprovider.proto"])
             .include("./protos/confidential-data-hub")
