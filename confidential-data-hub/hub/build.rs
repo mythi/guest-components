@@ -29,12 +29,18 @@ fn main() {
             "disabled"
         };
         let kms = feature_list(vec!["ALIYUN", "AWS"]);
+        let external = if env::var("CARGO_FEATURE_EXTERNAL").is_ok() {
+            "enabled"
+        } else {
+            "disabled"
+        };
 
         let out_dir = env::var("OUT_DIR").unwrap();
         let dest_path = Path::new(&out_dir).join("version");
         let mut f = File::create(dest_path).unwrap();
 
         writeln!(f, "kbs: {kbs}").unwrap();
+        writeln!(f, "external resource provider: {external}").unwrap();
         write!(f, "kms plugins: {kms}").unwrap();
     }
 

@@ -8,6 +8,9 @@
 #[cfg(feature = "kbs")]
 mod cc_kbc;
 
+#[cfg(feature = "external")]
+mod external;
+
 mod offline_fs;
 
 use std::{env, sync::Arc};
@@ -29,6 +32,8 @@ pub trait Kbc: Send + Sync {
 pub enum KbcClient {
     #[cfg(feature = "kbs")]
     Cc(Arc<Mutex<cc_kbc::CcKbc>>),
+    #[cfg(feature = "external")]
+    External(Arc<Mutex<external::ExternalKbc>>),
     OfflineFs(Arc<Mutex<offline_fs::OfflineFsKbc>>),
 }
 
@@ -46,12 +51,16 @@ impl KbcClient {
                     cc_kbc::CcKbc::new(&params.uri, &aa_socket).await?,
                 )))
             }
+            #[cfg(feature = "external")]
+            "external_kbc" => Self::External(Arc::new(Mutex::new(
+                external::ExternalKbc::new(&params.uri).await?,
+            ))),
             "offline_fs_kbc" => {
                 Self::OfflineFs(Arc::new(Mutex::new(offline_fs::OfflineFsKbc::new().await?)))
             }
             others => {
                 return Err(Error::KbsClientError(format!(
-                    "unknown kbc name {others}, only support `cc_kbc`(feature `kbs`) and `offline_fs_kbc`."
+                    "unknown kbc name {others}, only support `cc_kbc`(feature `kbs`), `external_kbc`(feature `external`) and `offline_fs_kbc`."
                 )));
             }
         };
@@ -69,6 +78,8 @@ impl Getter for KbcClient {
         match self {
             #[cfg(feature = "kbs")]
             Self::Cc(c) => c.lock().await.get_resource(resource_uri).await,
+            #[cfg(feature = "external")]
+            Self::External(c) => c.lock().await.get_resource(resource_uri).await,
             Self::OfflineFs(c) => c.lock().await.get_resource(resource_uri).await,
         }
     }

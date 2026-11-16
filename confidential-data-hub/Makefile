@@ -32,6 +32,8 @@ else
 endif
 # Enable the `kbs` cargo feature (cc_kbc / CoCo KBS). offline_fs_kbc is always built.
 ENABLE_KBS ?= true
+# Enable the `external` cargo feature (external_kbc, out-of-process resource providers).
+ENABLE_EXTERNAL_PROVIDER ?= true
 # Cloud KMS plugins (aliyun/aws). Empty or "none" means no cloud KMS.
 KMS_PROVIDER ?= none
 DESTDIR ?= $(PREFIX)/bin
@@ -56,6 +58,10 @@ endif
 
 ifeq ($(ENABLE_KBS), true)
     features += kbs
+endif
+
+ifeq ($(ENABLE_EXTERNAL_PROVIDER), true)
+    features += external
 endif
 
 ifneq ($(filter-out none,$(KMS_PROVIDER)),)

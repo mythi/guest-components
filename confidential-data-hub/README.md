@@ -67,6 +67,13 @@ CoCo KBS / `cc_kbc` (flag `ENABLE_KBS`)
 Note:
 - Omit `ENABLE_KBS` to keep the default (`true`). Only set it when disabling.
 
+External resource providers / `external_kbc` (flag `ENABLE_EXTERNAL_PROVIDER`)
+
+| Value  | Note                                                                 |
+| ------ | -------------------------------------------------------------------- |
+| true   | Enable cargo feature `external` (`external_kbc`, see [External resource providers](docs/RESOURCES_SERVICES.md#external-resource-providers)). Default. |
+| false  | Build without `external_kbc`.                                        |
+
 KMS_PROVIDER plugins (flag `KMS_PROVIDER`)
 
 | Feature name | Note                                                        |

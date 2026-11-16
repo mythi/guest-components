@@ -9,6 +9,7 @@ The CDH service should be configured with one of the following Key Broker Client
 the interface with the provider:
 
 * `cc_kbc` - for CoCo KBS
+* `external_kbc` - for an [external resource provider](#external-resource-providers) process
 * `offline_fs_kbc` - for reading from the system's local filesystem
 
 For more information about configuring CDH, please refer to [this section](../README.md#configuration-file) in the [README.md](../README.md).
@@ -108,3 +109,35 @@ HUlOu8NWz8si11OZUzUJMnjiq/iZyHBJZMSD3BaqgMc=
 ```
 
 Notice on the output above that the service returned the raw key's value, i.e., it is already base64 decoded.
+
+## External resource providers
+
+With `external_kbc`, CDH delegates resource retrieval to a separate process (the provider) inside the
+guest. The provider implements the `resource_provider.v1.ResourceProviderService` ttrpc API defined in
+[resource_provider.proto](../../protos/protos/resource-provider/resource_provider.proto) and listens on a
+local unix socket:
+
+```toml
+[kbc]
+name = "external_kbc"
+url = "unix:///run/confidential-containers/resource-provider.sock"
+```
+
+CDH forwards the resource URI (e.g. `kbs:///default/key/1`) and returns the plaintext resource to the
+caller. There is no fallback to another KBC when the provider fails or is not running. All CDH features
+that consume resources (`/cdh/resource`, sealed secrets, image decryption keys, `[[credentials]]`, ...)
+use the configured provider.
+
+A provider is part of the TCB of the confidential guest and is expected to follow this contract:
+
+* The provider binary is part of the measured guest image and is started before CDH.
+* The provider performs its own attestation and retrieves the resource from its backend over a channel
+  bound to the TEE. It may use any evidence format its verifier expects.
+* Provider configuration is delivered via initdata so that it is covered by the initdata measurement and
+  can be appraised by the verifier. It must not be read from the kernel command line or environment
+  variables set by the host.
+* The provider must not extend runtime measurements. It may read the attestation agent's event log.
+* Errors are reported with ttrpc status codes: `NOT_FOUND`, `PERMISSION_DENIED` (attestation or
+  authorization failed), `UNAVAILABLE` and `INVALID_ARGUMENT`.
+* Callers of the provider socket inside the guest cannot be distinguished. The socket should only be
+  accessible to CDH.

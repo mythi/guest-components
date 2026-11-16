@@ -4228,6 +4228,7 @@ dependencies = [
  "tonic",
  "tonic-build",
  "tracing",
+ "ttrpc",
  "url",
 ]
 
